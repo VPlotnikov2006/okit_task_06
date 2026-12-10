@@ -33,7 +33,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install black flake8 flake8-cognitive-complexity pyrefly vulture bandit
+          python -m pip install black flake8 flake8-cognitive-complexity pyrefly vulture bandit types-requests
           mkdir -p ci-logs
 
       - name: versions

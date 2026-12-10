@@ -43,3 +43,9 @@
 
 1. [Account.py](src\ru\hse\Account.py) - цепочки if, elif, else заменены на match case. Дублирующийся код вынесен в отдельные методы
 2. [OperationResponse.py](src\ru\hse\OperationResponse.py) - упрощено формирование ответа
+
+### Исправление `pyrefly`
+
+1. Добавлены/исправлены аннотации типов
+2. Исправлены вызовы `OperationException.__init__`
+3. Добавлены проверки на `None`
