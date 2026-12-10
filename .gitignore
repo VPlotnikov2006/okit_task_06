@@ -5,3 +5,5 @@
 
 Task 6.zip
 *.log
+server/*
+!server/*.jar
