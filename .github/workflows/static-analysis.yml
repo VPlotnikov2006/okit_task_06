@@ -1,0 +1,164 @@
+name: static-analysis
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: static-analysis
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
+      - name: setup-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: setup-java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: install
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install black flake8 flake8-cognitive-complexity pyrefly vulture bandit
+          mkdir -p ci-logs
+
+      - name: versions
+        shell: bash
+        run: |
+          {
+            python --version
+            java -version
+            black --version
+            flake8 --version
+            pyrefly --version
+            vulture --version
+            bandit --version
+            pytest --version
+          } > ci-logs/versions.txt 2>&1
+          cat ci-logs/versions.txt
+
+      - name: black
+        shell: bash
+        run: |
+          set +e
+          black --check --diff src tests > ci-logs/01-black.txt 2>&1
+          code=$?
+          set -e
+          cat ci-logs/01-black.txt
+          echo "$code" > ci-logs/01-black.exit
+          exit "$code"
+
+      - name: flake8
+        shell: bash
+        run: |
+          set +e
+          flake8 src --extend-ignore=CCR001 > ci-logs/02-flake8.txt 2>&1
+          code=$?
+          set -e
+          cat ci-logs/02-flake8.txt
+          echo "$code" > ci-logs/02-flake8.exit
+          exit "$code"
+
+      - name: flake8-cognitive-complexity
+        shell: bash
+        run: |
+          set +e
+          flake8 src --max-cognitive-complexity=7 --select=CCR001 > ci-logs/03-cognitive.txt 2>&1
+          code=$?
+          set -e
+          cat ci-logs/03-cognitive.txt
+          echo "$code" > ci-logs/03-cognitive.exit
+          exit "$code"
+
+      - name: pyrefly
+        shell: bash
+        run: |
+          set +e
+          pyrefly check --config pyrefly.toml > ci-logs/04-pyrefly.txt 2>&1
+          code=$?
+          set -e
+          cat ci-logs/04-pyrefly.txt
+          echo "$code" > ci-logs/04-pyrefly.exit
+          exit "$code"
+
+      - name: vulture
+        shell: bash
+        run: |
+          args=(src)
+          if [ -f vulture_whitelist.py ]; then
+            args+=(vulture_whitelist.py)
+          fi
+          set +e
+          vulture "${args[@]}" > ci-logs/05-vulture.txt 2>&1
+          code=$?
+          set -e
+          cat ci-logs/05-vulture.txt
+          echo "$code" > ci-logs/05-vulture.exit
+          exit "$code"
+
+      - name: bandit
+        shell: bash
+        run: |
+          set +e
+          bandit -r src > ci-logs/06-bandit.txt 2>&1
+          code=$?
+          set -e
+          cat ci-logs/06-bandit.txt
+          echo "$code" > ci-logs/06-bandit.exit
+          exit "$code"
+
+      - name: pytest
+        shell: bash
+        run: |
+          set +e
+          pytest -ra > ci-logs/07-pytest.txt 2>&1
+          code=$?
+          set -e
+          cat ci-logs/07-pytest.txt
+          echo "$code" > ci-logs/07-pytest.exit
+          exit "$code"
+
+      # Сырой вывод для аналитической части. Ложные срабатывания на тестах
+      # не входят в шесть обязательных шагов и не должны делать workflow зелёным
+      # или красным: их разбирают в отчёте. Код возврата сохраняется в markdown.
+      - name: vulture-and-bandit-on-tests
+        if: success()
+        shell: bash
+        run: |
+          set +e
+          vulture tests > ci-logs/08-vulture-tests.txt 2>&1
+          echo $? > ci-logs/08-vulture-tests.exit
+          bandit -r tests > ci-logs/09-bandit-tests.txt 2>&1
+          echo $? > ci-logs/09-bandit-tests.exit
+          set -e
+          cat ci-logs/08-vulture-tests.txt
+          cat ci-logs/09-bandit-tests.txt
+
+      - name: report
+        if: always()
+        shell: bash
+        run: |
+          python scripts/build_static_analysis_report.py
+          cat static-analysis-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: upload-report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-report
+          path: static-analysis-report.md
+          if-no-files-found: error
