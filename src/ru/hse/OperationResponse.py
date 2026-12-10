@@ -1,12 +1,9 @@
 import base64
 import pickle
-from typing import Any, Optional, Union
+from typing import Any
 
-import javaobj
 from javaobj import load
 from io import BytesIO
-
-from javaobj.v2.transformers import JavaInt
 
 
 class OperationResponse:
@@ -86,7 +83,7 @@ class OperationResponse:
             cls.SUCCEED: "SUCCEED",
             cls.ALREADY_LOGGED: "ALREADY LOGGED OR REGISTERED",
             cls.NOT_LOGGED: "NOT LOGGED",
-            cls.NO_USER_INCORRECT_PASSWORD: "INCORRECT PASSWORD OR NO SUCH USER",
+            cls.NO_USER_INCORRECT_PASSWORD: ("INCORRECT PASSWORD OR NO SUCH USER"),
             cls.INCORRECT_RESPONSE: "INCORRECT RESPONCE",
             cls.UNDEFINED_ERROR: "UNDEFINED ERROR",
             cls.INCORRECT_SESSION: "INCORRECT SESSION NUMBER",

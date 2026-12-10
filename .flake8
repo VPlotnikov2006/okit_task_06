@@ -1,0 +1,19 @@
+[flake8]
+# Black's default line length. Flake8's own default is 79.
+max-line-length = 88
+
+# `ignore` replaces the built-in ignore list, so those codes are repeated.
+# E203 is the extra one: black writes slices as `xs[i + 1 :]`.
+# It cannot go in extend-ignore. The style step calls
+# `flake8 --extend-ignore=CCR001`, and that CLI value replaces
+# extend-ignore from this file instead of adding to it.
+ignore =
+    E121,
+    E123,
+    E126,
+    E226,
+    E24,
+    E704,
+    W503,
+    W504,
+    E203

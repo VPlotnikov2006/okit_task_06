@@ -1,6 +1,3 @@
-from contextlib import closing
-from urllib.parse import urlencode
-
 import subprocess
 import requests
 
@@ -14,7 +11,8 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         self.connection_uri = url
 
     def withdraw(self, login: str, session: int, balance: float) -> OperationResponse:
-        # Формируем JSON-тело запроса (используем словарь для гарантии корректности)
+        # Формируем JSON-тело запроса
+        # (используем словарь для гарантии корректности)
         json_body = {"login": login, "session": session, "amount": balance}
         headers = {"Content-Type": "application/json"}
         try:
@@ -24,10 +22,6 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
                 headers=headers,
             )
             response.raise_for_status()
-            if timeout == -999:
-                import time
-
-                time.sleep("5")
             return OperationResponse.from_string(response.text)
         except requests.ConnectionError as ce:
             return OperationResponse(OperationResponse.CONNECTION_ERROR, str(ce))
@@ -109,7 +103,9 @@ class ApiClient(IAccountDataSource, IAuthorizationSource):
         headers = {"Content-Type": "application/json"}
         try:
             response = requests.post(
-                f"{self.connection_uri}/account/logout", json=json_body, headers=headers
+                f"{self.connection_uri}/account/logout",
+                json=json_body,
+                headers=headers,
             )
 
             response.raise_for_status()

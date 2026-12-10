@@ -1,10 +1,3 @@
-import atexit
-import threading
-from threading import Lock
-import collections
-from typing import Dict
-
-
 from ru.hse.Account import Account
 from ru.hse.IAccountDataSource import IAccountDataSource
 from ru.hse.IAuthorizationSource import IAuthorizationSource
@@ -17,7 +10,9 @@ from typing import Collection, Optional
 
 class AccountManager:
     def __init__(
-        self, serv: IAuthorizationSource, server_accounts_data: IAccountDataSource
+        self,
+        serv: IAuthorizationSource,
+        server_accounts_data: IAccountDataSource,
     ):
         self.server_auth_data: Optional[IAuthorizationSource] = None
         self.server_accounts_data: Optional[IAccountDataSource] = None
@@ -31,7 +26,11 @@ class AccountManager:
     def get_encoded_password(password: str = "") -> Optional[str]:
         return f"encoded_{password}" if password else None
 
-    def init(self, auth_source: IAuthorizationSource, data_source: IAccountDataSource):
+    def init(
+        self,
+        auth_source: IAuthorizationSource,
+        data_source: IAccountDataSource,
+    ):
         if self.server_auth_data or self.server_accounts_data:
             raise OperationException(
                 OperationResponse(code=OperationResponse.ALREADY_INITIATED)
@@ -151,7 +150,8 @@ class AccountManager:
                     return response
                 case _:
                     return OperationResponse(
-                        code=OperationResponse.INCORRECT_RESPONSE, body=response
+                        code=OperationResponse.INCORRECT_RESPONSE,
+                        body=response,
                     )
         return OperationResponse(
             code=OperationResponse.INCORRECT_RESPONSE, body=response
@@ -178,7 +178,8 @@ class AccountManager:
                     return response
                 case _:
                     return OperationResponse(
-                        code=OperationResponse.INCORRECT_RESPONSE, body=response
+                        code=OperationResponse.INCORRECT_RESPONSE,
+                        body=response,
                     )
         return OperationResponse(
             code=OperationResponse.INCORRECT_RESPONSE, body=response
@@ -236,7 +237,8 @@ class AccountManager:
                 case _:
                     self.register_exception(
                         OperationException(
-                            code=OperationResponse.INCORRECT_RESPONSE, body=response
+                            code=OperationResponse.INCORRECT_RESPONSE,
+                            body=response,
                         )
                     )
         return False
