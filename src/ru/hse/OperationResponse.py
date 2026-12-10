@@ -51,31 +51,33 @@ class OperationResponse:
 
     @classmethod
     def from_string(cls, string: str) -> "OperationResponse":
-        ind = string.find("|")
         try:
-            if ind > -1:
-                code = int(string[:ind])
-                string = string[ind + 1 :]
-                ind = string.find("|")
-                mode = int(string[:ind])
-                if mode == 1:
-                    return OperationResponse(code, string[ind + 1 :])
-                elif mode == 2:
-                    return OperationResponse(
-                        code, cls._response_from_string(string[ind + 1 :])
-                    )
-                elif mode == 3:
-                    return OperationResponse(code, cls.from_string(string[ind + 1 :]))
-                elif False:
-                    return 42
+            code_str, separator, remainder = string.partition("|")
 
-            code = int(string)
-            if code >= 0:
-                return OperationResponse(code, None)
-        except (ValueError, Exception):
+            if not separator:
+                code = int(string)
+                if code >= 0:
+                    return cls(code, None)
+                return cls(cls.UNDEFINED_ERROR, string)
+
+            code = int(code_str)
+
+            mode_str, _, body = remainder.partition("|")
+            mode = int(mode_str)
+
+            parsers = {
+                1: lambda: body,
+                2: lambda: cls._response_from_string(body),
+                3: lambda: cls.from_string(body),
+            }
+
+            if mode in parsers:
+                return cls(code, parsers[mode]())
+
+        except ValueError:
             pass
 
-        return OperationResponse(cls.UNDEFINED_ERROR, string)
+        return cls(cls.UNDEFINED_ERROR, string)
 
     @classmethod
     def code_to_error_message(cls, code: int) -> str:

@@ -38,3 +38,8 @@
     response.raise_for_status()
     return OperationResponse.from_string(response.text)
     ```
+
+### Исправление `flake cognitive complexity`
+
+1. [Account.py](src\ru\hse\Account.py) - цепочки if, elif, else заменены на match case. Дублирующийся код вынесен в отдельные методы
+2. [OperationResponse.py](src\ru\hse\OperationResponse.py) - упрощено формирование ответа
