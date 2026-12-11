@@ -202,7 +202,7 @@ class AccountManager:
         if auth is None:
             return OperationResponse(code=OperationResponse.CONNECTION_ERROR)
         session = account.get_active_session()
-        if not session:
+        if session is None:
             return OperationResponse(code=OperationResponse.NOT_LOGGED)
         response = auth.logout(account.get_login(), session)
         match response.code:
