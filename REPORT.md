@@ -70,3 +70,27 @@
 
 1. Добавлено ожидание запуска сервера
 2. Исправлены проверки, интерпретирующие id `0` как ошибочный
+
+### Срабатывания `vulture` и `bandit` на `tests`
+
+Прогон по `tests` не входит в обязательную цепочку и шаг CI из-за него не падает. Код тестов не менялся.
+
+`vulture tests` - 117 срабатываний, все с уверенностью 60%:
+
+1. 78 раз атрибут `return_value` и 5 раз `side_effect`. Это настройка `unittest.mock`: присваивание и есть использование, vulture его не видит
+2. Метод `server_for_tests` в [TestServerClientSystem.py](tests\ru\hse\client\TestServerClientSystem.py). Это фикстура pytest, прямого вызова в коде нет
+3. 28 переменных `encoded_password` и 3 переменные `encodedIncorrect`. Результат `get_encoded_password` записан и дальше не читается. Это остаток переноса с Java, не мок
+4. В [TestServerlessAccountManagerAuth.py](tests\ru\hse\client\TestServerlessAccountManagerAuth.py) строка `manager = None` не читается: в конструктор передается `None` напрямую
+5. В [TestServerlessClientIntegrationAuth.py](tests\ru\hse\client\TestServerlessClientIntegrationAuth.py) пишется `a.activeSession`, а у `Account` поле называется `active_session`. Присваивание никто не читает. Тест и так ждет `NOT_LOGGED`, потому что аккаунта нет в кэше клиента
+
+Первые два пункта - устройство тестов. Последние три на результат тестов не влияют
+
+`bandit -r tests` - 182 срабатывания:
+
+1. 142 раза B101 `assert`. Это проверки pytest. Тесты не запускаются с `python -O`
+2. 33 раза B105: 32 раза `somePassword` и один `wrongPassword`. Это фиктивные пароли сценариев, не секрет приложения
+3. 2 раза B311 `randint` в [TestServerClientSystem.py](tests\ru\hse\client\TestServerClientSystem.py). Случайный суффикс логина, не криптография
+4. B404, B603 и B607 по одному разу в той же фикстуре. Запускается `java -jar` со своим jar, команда фиксированная, `shell=True` нет. Bandit реагирует на сам `subprocess` и на имя `java` без абсолютного пути
+5. 2 раза B110 `try/except/pass` при остановке сервера: `stop` в stdin и `kill`, если процесс уже завершился. Ошибки глушатся, чтобы уборка не роняла тест
+
+Уязвимости в этих срабатываниях нет. Vulture не видит моки и фикстуры, а bandit принимает тестовые `assert`, учебные пароли и запуск jar за код сервиса
