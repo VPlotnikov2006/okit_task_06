@@ -145,7 +145,7 @@ class AccountManager:
         response = auth.register(login, password)
         if response.code == OperationResponse.SUCCEED:
             answer = response.body
-            if answer and isinstance(answer, int):  # Assuming int instead of Long
+            if isinstance(answer, int):
                 account = Account(login)
                 account.active_session = answer
                 account.init_data_storage(self.server_accounts_data)
