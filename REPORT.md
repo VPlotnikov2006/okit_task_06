@@ -49,3 +49,11 @@
 1. Добавлены/исправлены аннотации типов
 2. Исправлены вызовы `OperationException.__init__`
 3. Добавлены проверки на `None`
+
+### Исправление `vulture`
+
+1. Удалены неиспользуемые методы `ping` и `ping_server` из [ApiClient.py](src\ru\hse\client\ApiClient.py) и `ping` из [IAuthorizationSource.py](src\ru\hse\IAuthorizationSource.py). Параметр `retry_count` нигде не читался
+2. Удален `get_account_manager` из [Client.py](src\ru\hse\client\Client.py): тесты его не вызывают
+3. Удалены неиспользуемые заготовки ответов из [OperationResponse.py](src\ru\hse\OperationResponse.py): `ACCOUNT_MANAGER_RESPONSE`, `NO_USER_INCORRECT_PASSWORD_RESPONSE`, `UNDEFINED_ERROR_RESPONSE`, `SUCCEED_RESPONSE`, `NO_MONEY_RESPONSE`, `ENCODING_ERROR_RESPONSE`, `ALREADY_INITIATED_RESPONSE`, `NULL_ARGUMENT_EXCEPTION`
+4. Удален `helper_function` из [OperationResponse.py](src\ru\hse\OperationResponse.py)
+5. Класс `Client` добавлен в [vulture_whitelist.py](vulture_whitelist.py). В `src` его никто не вызывает, но это точка входа библиотеки, и тесты создают его напрямую
