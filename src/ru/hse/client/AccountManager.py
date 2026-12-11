@@ -23,7 +23,7 @@ class AccountManager:
         self.init(serv, server_accounts_data)
 
     @staticmethod
-    def get_encoded_password(password: str = "") -> Optional[str]:
+    def get_encoded_password(password: str) -> Optional[str]:
         return f"encoded_{password}" if password else None
 
     def init(
@@ -62,7 +62,8 @@ class AccountManager:
                 return None
 
             hashed = self.get_encoded_password(password)
-            assert hashed is not None
+            if hashed is None:
+                return None
             response = self.call_register(login, hashed)
             if response.code == OperationResponse.SUCCEED:
                 account = response.body
@@ -110,7 +111,8 @@ class AccountManager:
                 return None
 
             hashed = self.get_encoded_password(password)
-            assert hashed is not None
+            if hashed is None:
+                return None
             response = self.call_login(login, hashed)
             if response.code == OperationResponse.SUCCEED:
                 account = response.body
@@ -137,8 +139,10 @@ class AccountManager:
             return None
 
     def call_register(self, login: str, password: str) -> OperationResponse:
-        assert self.server_auth_data is not None
-        response = self.server_auth_data.register(login, password)
+        auth = self.server_auth_data
+        if auth is None:
+            return OperationResponse(code=OperationResponse.CONNECTION_ERROR)
+        response = auth.register(login, password)
         if response.code == OperationResponse.SUCCEED:
             answer = response.body
             if answer and isinstance(answer, int):  # Assuming int instead of Long
@@ -164,8 +168,10 @@ class AccountManager:
         )
 
     def call_login(self, login: str, password: str) -> OperationResponse:
-        assert self.server_auth_data is not None
-        response = self.server_auth_data.login(login, password)
+        auth = self.server_auth_data
+        if auth is None:
+            return OperationResponse(code=OperationResponse.CONNECTION_ERROR)
+        response = auth.login(login, password)
         if response.code == OperationResponse.SUCCEED:
             answer = response.body
             if isinstance(answer, int):
@@ -192,11 +198,13 @@ class AccountManager:
         )
 
     def call_logout(self, account: Account) -> OperationResponse:
-        assert self.server_auth_data is not None
+        auth = self.server_auth_data
+        if auth is None:
+            return OperationResponse(code=OperationResponse.CONNECTION_ERROR)
         session = account.get_active_session()
         if not session:
             return OperationResponse(code=OperationResponse.NOT_LOGGED)
-        response = self.server_auth_data.logout(account.get_login(), session)
+        response = auth.logout(account.get_login(), session)
         match response.code:
             case (
                 OperationResponse.SUCCEED

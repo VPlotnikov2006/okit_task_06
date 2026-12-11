@@ -57,3 +57,11 @@
 3. Удалены неиспользуемые заготовки ответов из [OperationResponse.py](src\ru\hse\OperationResponse.py): `ACCOUNT_MANAGER_RESPONSE`, `NO_USER_INCORRECT_PASSWORD_RESPONSE`, `UNDEFINED_ERROR_RESPONSE`, `SUCCEED_RESPONSE`, `NO_MONEY_RESPONSE`, `ENCODING_ERROR_RESPONSE`, `ALREADY_INITIATED_RESPONSE`, `NULL_ARGUMENT_EXCEPTION`
 4. Удален `helper_function` из [OperationResponse.py](src\ru\hse\OperationResponse.py)
 5. Класс `Client` добавлен в [vulture_whitelist.py](vulture_whitelist.py). В `src` его никто не вызывает, но это точка входа библиотеки, и тесты создают его напрямую
+
+### Исправление `bandit`
+
+1. В [ApiClient.py](src\ru\hse\client\ApiClient.py) запросы собраны в `_post`. У всех вызовов стоит `timeout=5`. У `deposit` убран `verify=False`: сервер работает по HTTP, проверка сертификата там ничего не меняла
+2. `assert` в [AccountManager.py](src\ru\hse\client\AccountManager.py) заменены на обычные проверки. При `python -O` assert вырезается, а проверка остается
+3. У `get_encoded_password` убран пустой пароль по умолчанию. Вызовы и так всегда передают пароль
+4. Из [Account.py](src\ru\hse\Account.py) удалена генерация `_private_key` через `random`. Список никуда не читался, это не криптографический ключ
+5. `import pickle` в [OperationResponse.py](src\ru\hse\OperationResponse.py) оставлен с `# nosec B403`. Модуль нужен только для `pickle.dumps` при упаковке своего объекта. `pickle.loads` нет, входящие данные разбирает `javaobj`
